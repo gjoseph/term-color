@@ -2,7 +2,14 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   extends: [
     "config:best-practices",
-    ":automergeMinor",
-    ":automergePr"
   ],
+  platformAutomerge: true,
+  automerge: true,
+  automergeType: "pr",
+  packageRules: [
+    {
+      matchUpdateTypes: ["patch", "minor"],
+      autoApprove: true
+    }
+  ]
 }
