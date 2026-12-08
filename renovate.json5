@@ -8,7 +8,7 @@
   automergeType: "pr",
   packageRules: [
     {
-      matchUpdateTypes: ["patch", "minor"],
+      matchUpdateTypes: ["digest", "pinDigest", "patch", "minor"],
       autoApprove: true
     }
   ]
