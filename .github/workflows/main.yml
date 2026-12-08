@@ -21,19 +21,9 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
-      - uses: actions/setup-go@4a3601121dd01d1626a1e23e37211e3254c1c06c # v6
-        with:
-          go-version: 1.27.1
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
       - run: go version
-      - run: GOARCH='arm64' go build -trimpath -ldflags='-s -w' -o term-color-arm64
-      - run: GOARCH='amd64' go build -trimpath -ldflags='-s -w' -o term-color-x86_64
-      # The Go linker ad-hoc signs darwin/arm64 but not darwin/amd64. Without
-      # this, the lipo output fails codesign --verify on its x86_64 slice.
-      - run: codesign --sign - term-color-x86_64
-      - name: Create universal binary
-        run: lipo -create -output term-color term-color-arm64 term-color-x86_64
-      - run: lipo -info term-color
-      - run: codesign --verify --verbose term-color
+      - run: mise run build:macos:universal
       - run: echo ${{ github.event.tag }}
       - run: echo ${{ github.ref }}
       - uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7
