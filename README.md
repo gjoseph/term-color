@@ -19,10 +19,8 @@ in a non-crazy language, I should be able to add the following features:
 
 Build:
 ------
-Until a binary download is available, make sure you have Go and do this:
 ```
-go get github.com/gjoseph/term-color
-go install github.com/gjoseph/term-color
+mise build
 ```
 
 Kudos:

@@ -1,2 +1,28 @@
 [tools]
 go = "1.27.1"
+
+[tasks.build]
+description = "Build for the host architecture"
+run = "go build -trimpath -ldflags='-s -w'"
+
+[tasks."build:macos:arm64"]
+description = "Build the arm64 binary"
+run = "GOARCH=arm64 go build -trimpath -ldflags='-s -w' -o term-color-arm64"
+
+[tasks."build:macos:x86_64"]
+description = "Build and ad-hoc sign the x86_64 binary"
+# The Go linker ad-hoc signs darwin/arm64 but not darwin/amd64. Without the
+# codesign call the universal binary fails verification on its x86_64 slice.
+run = [
+  "GOARCH=amd64 go build -trimpath -ldflags='-s -w' -o term-color-x86_64",
+  "codesign --sign - term-color-x86_64",
+]
+
+[tasks."build:macos:universal"]
+description = "Build the signed universal binary"
+depends = ["build:macos:arm64", "build:macos:x86_64"]
+run = [
+  "lipo -create -output term-color term-color-arm64 term-color-x86_64",
+  "lipo -info term-color",
+  "codesign --verify --verbose term-color",
+]
