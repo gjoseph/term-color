@@ -25,11 +25,15 @@ jobs:
         with:
           go-version: 1.27.1
       - run: go version
-      - run: GOARCH='arm64' go build -o term-color-arm64
-      - run: GOARCH='amd64' go build -o term-color-x86_64
+      - run: GOARCH='arm64' go build -trimpath -ldflags='-s -w' -o term-color-arm64
+      - run: GOARCH='amd64' go build -trimpath -ldflags='-s -w' -o term-color-x86_64
+      # The Go linker ad-hoc signs darwin/arm64 but not darwin/amd64. Without
+      # this, the lipo output fails codesign --verify on its x86_64 slice.
+      - run: codesign --sign - term-color-x86_64
       - name: Create universal binary
         run: lipo -create -output term-color term-color-arm64 term-color-x86_64
       - run: lipo -info term-color
+      - run: codesign --verify --verbose term-color
       - run: echo ${{ github.event.tag }}
       - run: echo ${{ github.ref }}
       - uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7
